@@ -1,0 +1,65 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:0.32.4
+    restart: unless-stopped
+    volumes:
+      - ollama-data:/root/.ollama
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      PORT: 5000
+      MONGO_URI: mongodb://mongo:27017/billsdb
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      OLLAMA_BASE_URL: http://ollama:11434/v1
+      OLLAMA_MODEL: llama3.2
+    volumes:
+      - uploads-data:/app/uploads
+    depends_on:
+      - mongo
+      - redis
+      - ollama
+
+  worker:
+    build: ./backend
+    restart: unless-stopped
+    command: node workers/worker.js
+    environment:
+      MONGO_URI: mongodb://mongo:27017/billsdb
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      OLLAMA_BASE_URL: http://ollama:11434/v1
+      OLLAMA_MODEL: llama3.2
+    volumes:
+      - uploads-data:/app/uploads
+    depends_on:
+      - mongo
+      - redis
+      - ollama
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    depends_on:
+      - backend
+
+volumes:
+  mongo-data:
+  ollama-data:
+  uploads-data:

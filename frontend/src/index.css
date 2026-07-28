@@ -1,0 +1,212 @@
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #f7f7f8;
+  color: #1a1a1a;
+}
+
+.navbar {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1rem 1.5rem;
+  background: #1a1a1a;
+  color: white;
+}
+
+.navbar-brand {
+  font-weight: 600;
+  margin-right: auto;
+  color: white;
+  text-decoration: none;
+}
+
+.nav-link {
+  color: white;
+  text-decoration: none;
+  opacity: 0.75;
+}
+
+.nav-link:hover {
+  opacity: 1;
+}
+
+.nav-link.active {
+  opacity: 1;
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+.app-content {
+  padding: 1.5rem;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.toast-container {
+  position: fixed;
+  bottom: 1rem;
+  right: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  z-index: 1000;
+}
+
+.toast {
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  color: white;
+  font-size: 0.9rem;
+}
+
+.toast-success {
+  background: #16a34a;
+}
+
+.toast-error {
+  background: #dc2626;
+}
+
+.field {
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  border-radius: 6px;
+  border: 1px solid #e0e0e0;
+  background: white;
+}
+
+.field label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: capitalize;
+  margin-bottom: 0.35rem;
+  color: #444;
+}
+
+.field input {
+  width: 100%;
+  padding: 0.5rem;
+  font-size: 0.95rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+.field-medium {
+  border-left: 4px solid #f59e0b;
+}
+
+.field-high {
+  border-left: 4px solid #dc2626;
+}
+
+.field-warning {
+  margin: 0.4rem 0 0;
+  font-size: 0.82rem;
+}
+
+.field-warning-medium {
+  color: #b45309;
+}
+
+.field-warning-high {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.review-doctype {
+  color: #555;
+  margin-bottom: 1.5rem;
+}
+
+.review-actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.review-actions button {
+  padding: 0.6rem 1.2rem;
+  font-size: 0.95rem;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  background: #1a1a1a;
+  color: white;
+}
+
+.review-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.status-error {
+  color: #dc2626;
+}
+
+.status-label {
+  font-size: 1.1rem;
+}
+
+.dropzone {
+  padding: 2rem;
+  border: 2px dashed #ccc;
+  border-radius: 8px;
+  text-align: center;
+  cursor: pointer;
+  background: white;
+  margin-bottom: 1rem;
+}
+
+.dropzone ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.bills-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.bills-table th,
+.bills-table td {
+  text-align: left;
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid #eee;
+  font-size: 0.9rem;
+}
+
+.bills-table th {
+  background: #f0f0f0;
+  font-weight: 600;
+}
+
+.bills-table tr:last-child td {
+  border-bottom: none;
+}
+
+.bills-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.bills-filters input,
+.bills-filters select {
+  padding: 0.45rem 0.6rem;
+  font-size: 0.85rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.bills-filters input {
+  flex: 1;
+  min-width: 180px;
+}
