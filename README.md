@@ -378,49 +378,9 @@ Instead of manually installing multiple services, Docker Compose launches the co
 
 # High-Level Architecture
 
-## High-Level System Architecture
-
-```mermaid
-flowchart LR
-subgraph Client
-    User[User]
-    React[React Frontend]
-end
-subgraph Backend
-    API[Express REST API]
-    Upload[Multer Upload Validation]
-end
-subgraph Queue_System["Queue System"]
-    Redis[(Redis)]
-    Worker[BullMQ Worker]
-end
-subgraph Processing
-    OCR[Hybrid OCR]
-    Classifier[Classification Agent]
-    Registry[Extractor Registry]
-    Validator[Validation Layer]
-end
-subgraph AI
-    Ollama[Ollama llama3.2]
-end
-subgraph Database
-    Mongo[(MongoDB)]
-end
-User --> React
-React --> API
-API --> Upload
-Upload --> Mongo
-API --> Redis
-Redis --> Worker
-Worker --> OCR
-OCR --> Classifier
-Classifier --> Ollama
-Ollama --> Classifier
-Classifier --> Registry
-Registry --> Validator
-Validator --> Mongo
-Mongo --> React
-```
+<p align="center">
+<img src="docs/architecture.svg" width="900">
+</p>
 
 The separation between the API and the worker ensures that expensive OCR and AI operations do not block incoming client requests. Each processing stage updates the database so that the frontend can continuously monitor document progress.
 

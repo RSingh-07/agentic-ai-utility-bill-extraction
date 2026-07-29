@@ -1,0 +1,95 @@
+<svg viewBox="0 0 1700 620" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1700" height="620" fill="#ffffff"/>
+  <text x="850" y="34" text-anchor="middle" font-size="24" font-weight="700" fill="#111827">Zero Carbon One — High-Level System Architecture</text>
+
+  <!-- Subgraph: Client -->
+  <rect x="40" y="70" width="200" height="480" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="140" y="95" text-anchor="middle" font-size="14" font-weight="600" fill="#1e40af">Client</text>
+  <rect x="65" y="140" width="150" height="60" rx="8" fill="#ffffff" stroke="#1e40af" stroke-width="1.5"/>
+  <text x="140" y="175" text-anchor="middle" font-size="14" fill="#111827">User</text>
+  <rect x="65" y="450" width="150" height="60" rx="8" fill="#ffffff" stroke="#1e40af" stroke-width="1.5"/>
+  <text x="140" y="475" text-anchor="middle" font-size="13" fill="#111827">React</text>
+  <text x="140" y="491" text-anchor="middle" font-size="13" fill="#111827">Frontend</text>
+
+  <!-- Subgraph: Backend -->
+  <rect x="290" y="70" width="200" height="480" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+  <text x="390" y="95" text-anchor="middle" font-size="14" font-weight="600" fill="#166534">Backend</text>
+  <rect x="315" y="140" width="150" height="60" rx="8" fill="#ffffff" stroke="#166534" stroke-width="1.5"/>
+  <text x="390" y="165" text-anchor="middle" font-size="13" fill="#111827">Express</text>
+  <text x="390" y="181" text-anchor="middle" font-size="13" fill="#111827">REST API</text>
+  <rect x="315" y="450" width="150" height="60" rx="8" fill="#ffffff" stroke="#166534" stroke-width="1.5"/>
+  <text x="390" y="472" text-anchor="middle" font-size="12.5" fill="#111827">Multer Upload</text>
+  <text x="390" y="488" text-anchor="middle" font-size="12.5" fill="#111827">Validation</text>
+
+  <!-- Subgraph: Queue System -->
+  <rect x="540" y="70" width="200" height="480" rx="14" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+  <text x="640" y="95" text-anchor="middle" font-size="14" font-weight="600" fill="#991b1b">Queue System</text>
+  <rect x="565" y="140" width="150" height="60" rx="8" fill="#ffffff" stroke="#991b1b" stroke-width="1.5"/>
+  <text x="640" y="175" text-anchor="middle" font-size="14" fill="#111827">Redis</text>
+  <rect x="565" y="450" width="150" height="60" rx="8" fill="#ffffff" stroke="#991b1b" stroke-width="1.5"/>
+  <text x="640" y="472" text-anchor="middle" font-size="13" fill="#111827">BullMQ</text>
+  <text x="640" y="488" text-anchor="middle" font-size="13" fill="#111827">Worker</text>
+
+  <!-- Subgraph: Processing -->
+  <rect x="790" y="45" width="220" height="530" rx="14" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
+  <text x="900" y="70" text-anchor="middle" font-size="14" font-weight="600" fill="#92400e">Processing</text>
+  <rect x="815" y="95" width="170" height="55" rx="8" fill="#ffffff" stroke="#92400e" stroke-width="1.5"/>
+  <text x="900" y="128" text-anchor="middle" font-size="13" fill="#111827">Hybrid OCR</text>
+  <rect x="815" y="185" width="170" height="55" rx="8" fill="#ffffff" stroke="#92400e" stroke-width="1.5"/>
+  <text x="900" y="209" text-anchor="middle" font-size="12.5" fill="#111827">Classification</text>
+  <text x="900" y="225" text-anchor="middle" font-size="12.5" fill="#111827">Agent</text>
+  <rect x="815" y="275" width="170" height="55" rx="8" fill="#ffffff" stroke="#92400e" stroke-width="1.5"/>
+  <text x="900" y="299" text-anchor="middle" font-size="12.5" fill="#111827">Extractor</text>
+  <text x="900" y="315" text-anchor="middle" font-size="12.5" fill="#111827">Registry</text>
+  <rect x="815" y="365" width="170" height="55" rx="8" fill="#ffffff" stroke="#92400e" stroke-width="1.5"/>
+  <text x="900" y="398" text-anchor="middle" font-size="13" fill="#111827">Validation Layer</text>
+
+  <!-- Subgraph: AI -->
+  <rect x="1060" y="200" width="200" height="220" rx="14" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.5"/>
+  <text x="1160" y="225" text-anchor="middle" font-size="14" font-weight="600" fill="#5b21b6">AI</text>
+  <rect x="1085" y="280" width="150" height="60" rx="8" fill="#ffffff" stroke="#5b21b6" stroke-width="1.5"/>
+  <text x="1160" y="305" text-anchor="middle" font-size="13" fill="#111827">Ollama</text>
+  <text x="1160" y="321" text-anchor="middle" font-size="12" fill="#111827">llama3.2</text>
+
+  <!-- Subgraph: Database -->
+  <rect x="1310" y="200" width="200" height="220" rx="14" fill="#ecfeff" stroke="#67e8f9" stroke-width="1.5"/>
+  <text x="1410" y="225" text-anchor="middle" font-size="14" font-weight="600" fill="#155e75">Database</text>
+  <rect x="1335" y="280" width="150" height="60" rx="8" fill="#ffffff" stroke="#155e75" stroke-width="1.5"/>
+  <text x="1410" y="305" text-anchor="middle" font-size="13" fill="#111827">MongoDB</text>
+  <text x="1410" y="321" text-anchor="middle" font-size="12" fill="#111827">bills</text>
+
+  <!-- Forward edges (grey) -->
+  <path d="M140,200 L140,450" stroke="#4b5563" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+  <path d="M215,175 C 260,175 270,170 315,170" stroke="#4b5563" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+  <path d="M390,200 L390,450" stroke="#4b5563" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+  <path d="M465,170 C 505,170 525,175 565,175" stroke="#4b5563" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+  <path d="M640,200 L640,450" stroke="#4b5563" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+  <path d="M715,480 C 760,480 775,480 815,120" stroke="#4b5563" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+  <path d="M900,150 L900,185" stroke="#4b5563" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+  <path d="M985,300 C1030,300 1040,300 1085,300" stroke="#4b5563" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+  <path d="M900,240 L900,275" stroke="#4b5563" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+  <path d="M900,330 L900,365" stroke="#4b5563" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+
+  <!-- Ollama -> Classifier back edge (small loop) -->
+  <path d="M1085,320 C1040,340 990,290 985,215" stroke="#2563eb" stroke-width="1.6" fill="none" marker-end="url(#arrowBlue)"/>
+
+  <!-- Upload -> Mongo (long curved edge) -->
+  <path d="M465,480 C 900,600 1200,560 1335,320" stroke="#4b5563" stroke-width="1.6" fill="none" marker-end="url(#arrow)" opacity="0.85"/>
+
+  <!-- Validator -> Mongo -->
+  <path d="M985,395 C1150,395 1220,340 1335,300" stroke="#4b5563" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+
+  <!-- Mongo -> React (long curved back edge, arching over the top) -->
+  <path d="M1360,285 C 900,20 350,20 165,140" stroke="#2563eb" stroke-width="1.8" fill="none" marker-end="url(#arrowBlue)" opacity="0.9"/>
+
+  <text x="850" y="600" text-anchor="middle" font-size="12" fill="#6b7280">Blue arrows indicate feedback/response paths (Ollama → Classifier, MongoDB → React polling)</text>
+</svg>
