@@ -1,26 +1,37 @@
 # Zero Carbon One – AI-Powered Utility Bill Extraction Platform
 
-## Table of Contents
+# Table of Contents
 
-- Project Overview
-- Assignment Objectives
-- Features
-- Technology Stack
-- High-Level Architecture
-- Project Structure
-- Setup Instructions
-- API Documentation
-- Database Schema
-- Processing Pipeline
-- Engineering Decisions
-- Trade-offs
-- Challenges Faced
-- Testing
-- Limitations
-- Future Improvements
-- Conclusion
-
-
+- [Project Overview](#project-overview)
+- [Assignment Objectives](#assignment-objectives)
+- [Scope of Implementation](#scope-of-implementation)
+- [Key Features](#key-features)
+- [Technology Stack](#technology-stack)
+- [Why These Technologies Were Chosen](#why-these-technologies-were-chosen)
+- [High-Level Architecture](#high-level-architecture)
+- [Project Folder Structure](#project-folder-structure)
+- [Setup Instructions](#setup-instructions)
+  - [Prerequisites](#prerequisites)
+  - [Docker Setup](#option-a--docker-setup-recommended)
+  - [Local Development](#option-b--local-development)
+  - [Environment Variables](#environment-variables)
+  - [Running the Complete System](#running-the-complete-system)
+- [API Documentation](#api-documentation)
+- [Database Schema](#database-schema)
+- [Processing Status Values](#processing-status-values)
+- [Approval Workflow](#approval-workflow)
+- [Processing Pipeline](#processing-pipeline)
+- [Complete Processing Flow](#complete-processing-flow)
+- [Engineering Decisions](#engineering-decisions)
+- [Trade-offs](#trade-offs)
+- [Challenges Faced During Development](#challenges-faced-during-development)
+- [Bugs Fixed During Development](#bugs-fixed-during-development)
+- [Edge Cases Handled](#edge-cases-handled)
+- [Testing](#testing)
+- [Known Limitations](#known-limitations)
+- [Future Improvements](#future-improvements)
+- [Lessons Learned](#lessons-learned)
+- [Conclusion](#conclusion)
 > Full Stack AI-powered document processing system for automatic utility bill extraction using React, Node.js, MongoDB, BullMQ, OCR, and locally hosted Large Language Models.
 
 ---
@@ -70,9 +81,9 @@ This project implements these requirements for Electricity Bills while designing
 
 # Scope of Implementation
 
-Considering the assignment timeline of approximately 3–4 days, the implementation was intentionally scoped to prioritize quality over quantity.
+While the assignment described multiple utility bill categories, I deliberately prioritized implementing one complete end-to-end workflow for Electricity Bills instead of partially implementing every document type. This allowed more time to improve architecture, validation, robustness, and maintainability.
 
-Instead of attempting to partially support every utility bill type, the project fully implements the complete processing pipeline for **Electricity Bills**, including:
+The project fully implements the complete processing pipeline for **Electricity Bills**, including:
 
 - Hybrid OCR
 - AI-based document classification
@@ -310,64 +321,43 @@ Instead of manually installing multiple services, Docker Compose launches the co
 
 ```mermaid
 flowchart LR
-
 subgraph Client
     User[User]
     React[React Frontend]
 end
-
 subgraph Backend
     API[Express REST API]
     Upload[Multer Upload Validation]
 end
-
 subgraph Queue_System["Queue System"]
     Redis[(Redis)]
     Worker[BullMQ Worker]
 end
-
 subgraph Processing
     OCR[Hybrid OCR]
     Classifier[Classification Agent]
     Registry[Extractor Registry]
     Validator[Validation Layer]
 end
-
 subgraph AI
     Ollama[Ollama llama3.2]
 end
-
 subgraph Database
     Mongo[(MongoDB)]
 end
-
-
 User --> React
-
 React --> API
-
 API --> Upload
-
 Upload --> Mongo
-
 API --> Redis
-
 Redis --> Worker
-
 Worker --> OCR
-
 OCR --> Classifier
-
 Classifier --> Ollama
-
 Ollama --> Classifier
-
 Classifier --> Registry
-
 Registry --> Validator
-
 Validator --> Mongo
-
 Mongo --> React
 ```
 
@@ -378,7 +368,6 @@ The separation between the API and the worker ensures that expensive OCR and AI 
 # Project Folder Structure
 
 ```
-
 backend/
 │
 ├── agents/
@@ -414,7 +403,6 @@ frontend/
 │
 docker-compose.yml
 README.md
-
 ```
 
 The backend follows a layered architecture by separating routing, controllers, business logic, AI agents, and worker processes. This improves maintainability and allows individual components to evolve independently.
@@ -480,7 +468,7 @@ After the containers start successfully, execute:
 docker compose exec ollama ollama pull llama3.2
 ```
 
-This downloads the required model only once.
+This downloads the required model only once. It's worth double-checking the exact Ollama image version pinned in `docker-compose.yml` actually works on your machine before relying on this step — see the note under Trade-offs below.
 
 ---
 
@@ -521,7 +509,6 @@ Install backend dependencies.
 
 ```bash
 cd backend
-
 npm install
 ```
 
@@ -533,7 +520,6 @@ Install frontend dependencies.
 
 ```bash
 cd ../frontend
-
 npm install
 ```
 
@@ -587,7 +573,6 @@ Run the backend server.
 
 ```bash
 cd backend
-
 npm run dev
 ```
 
@@ -601,7 +586,6 @@ The worker is a separate application responsible for OCR and AI processing.
 
 ```bash
 cd backend
-
 npm run worker
 ```
 
@@ -613,7 +597,6 @@ Run the frontend.
 
 ```bash
 cd frontend
-
 npm run dev
 ```
 
@@ -637,15 +620,10 @@ Example:
 
 ```env
 PORT=5000
-
 MONGO_URI=mongodb://localhost:27017/billsdb
-
 REDIS_HOST=localhost
-
 REDIS_PORT=6379
-
 OLLAMA_BASE_URL=http://localhost:11434/v1
-
 OLLAMA_MODEL=llama3.2
 ```
 
@@ -664,6 +642,8 @@ OLLAMA_MODEL=llama3.2
 
 Environment variables make the application portable across local development, Docker containers, and production deployments.
 
+Note: when running through Docker Compose, these same variable names are set directly in `docker-compose.yml`'s `environment:` section, using Compose service names (`mongo`, `redis`, `ollama`) instead of `localhost` — the exact same application code runs correctly in both contexts because only the environment, not the code, changes between them.
+
 ---
 
 # Running the Complete System
@@ -676,7 +656,6 @@ Backend API
 
 ```bash
 cd backend
-
 npm run dev
 ```
 
@@ -688,7 +667,6 @@ BullMQ Worker
 
 ```bash
 cd backend
-
 npm run worker
 ```
 
@@ -700,7 +678,6 @@ Frontend
 
 ```bash
 cd frontend
-
 npm run dev
 ```
 
@@ -900,6 +877,8 @@ Only the modified fields need to be sent.
 
 The backend merges updated fields with existing extracted data rather than replacing the complete object.
 
+**Note:** this endpoint only merges `extractedFields` — it does not re-run the validation agent. If a correction fixes the exact problem an existing warning was flagging, that warning will still be present in `validationWarnings` until validation is explicitly re-triggered (see Limitations).
+
 ---
 
 ### Success Response
@@ -933,7 +912,10 @@ Marks a reviewed bill as approved.
 
 ```json
 {
-    "success":true
+    "success":true,
+    "bill":{
+        "...":"..."
+    }
 }
 ```
 
@@ -960,35 +942,20 @@ bills
 
 ```mermaid
 erDiagram
-
 BILL {
-
 string id
-
 string originalFilename
-
 string storedPath
-
 string documentType
-
 string vendor
-
 string ocrText
-
 string extractionMethod
-
 json extractedFields
-
 json validationWarnings
-
 string status
-
 string approvalStatus
-
 datetime createdAt
-
 datetime updatedAt
-
 }
 ```
 
@@ -1018,22 +985,28 @@ The schema is intentionally flexible because different utility bill categories c
 
 # Processing Status Values
 
-Each document moves through predefined processing stages.
+Each document moves through predefined processing stages, tracked by the `status` field:
 
-OCR completed successfully but extracted text quality was insufficient for reliable AI processing.
+```
+queued → ocr_done → classified → extracted → validated
+```
+
+If OCR succeeds but produces insufficient readable text, `status` becomes `ocr_insufficient` and the pipeline stops there rather than continuing into classification. If the document type isn't recognized, `status` becomes `unsupported_document_type`. If any stage throws an unexpected error, `status` becomes `failed`.
+
+The `status` enum also defines a `reviewed` value, reserved for a future state where a human has looked at a bill but not yet approved it — no code path currently sets this value automatically; right now, review and approval are represented entirely by the separate `approvalStatus` field described below.
 
 ---
 
 # Approval Workflow
 
-Approval status is intentionally stored separately from processing status.
+Approval status is intentionally stored separately from processing status, in its own field: `approvalStatus` (`pending` / `approved`).
 
-Processing status tracks pipeline execution.
+- `status` tracks how far the automated pipeline got (OCR, classification, extraction, validation).
+- `approvalStatus` tracks whether a human has confirmed the final data.
 
-Approval status tracks user confirmation.
+Approving a bill only changes `approvalStatus` — it does not change `status`. This means a bill's `status` can remain at `validated` even after it has been approved; `approvalStatus` is the field that reflects the human decision, not `status`.
 
-This separation avoids mixing technical processing with business approval and makes future workflow extensions easier to implement.
-
+This separation avoids mixing technical processing with business approval and makes future workflow extensions (for example, a genuine "reviewed but not yet approved" intermediate state) easier to add later without touching the pipeline's own status tracking.
 
 # Processing Pipeline
 
@@ -1041,55 +1014,33 @@ The document processing pipeline is the core component of this application. Inst
 
 ```mermaid
 flowchart TD
-
 A[Upload Utility Bill]
-
 A --> B[Validate File]
-
 B --> C[Store File]
-
 C --> D[Create Bill Record]
-
 D --> E[Push Job to BullMQ]
-
 E --> F[Worker Picks Job]
-
 F --> G[Attempt Direct PDF Extraction]
-
 G --> H{Enough Text?}
-
 H -->|Yes| I[Continue]
-
 H -->|No| J[Convert PDF Pages to Images]
-
 J --> K[Tesseract OCR]
-
 K --> I
-
 I --> L[Classify Document]
-
 L --> M[Select Extractor using Registry]
-
 M --> N[Extract Structured Fields]
-
 N --> O[Validate Data]
-
-O --> P[Store Results]
-
+O --> P[Store Results - status: validated]
 P --> Q[Frontend Polling]
-
 Q --> R[Review Screen]
-
 R --> S[User Corrections]
-
-S --> T[Approve]
-
+S --> T[Approve - sets approvalStatus only]
 T --> U[Completed]
 ```
 
-This design improves scalability, simplifies debugging, and allows each processing stage to be extended independently.
+*Note: everything from "Review Screen" onward is a UI/user flow, not a change to the `status` field — the pipeline's own automated stages end at `validated`, and approval is tracked independently via `approvalStatus`, as explained above.*
 
-The overall workflow is shown below.
+This design improves scalability, simplifies debugging, and allows each processing stage to be extended independently.
 
 Each stage performs only one responsibility before passing its output to the next stage.
 
@@ -1164,13 +1115,9 @@ Example:
 
 ```
 Job
-
 ↓
-
 billId
-
 ↓
-
 Worker
 ```
 
@@ -1217,13 +1164,9 @@ The application first attempts direct PDF parsing.
 
 ```
 PDF
-
 ↓
-
 pdf-parse
-
 ↓
-
 Extract Text
 ```
 
@@ -1261,13 +1204,9 @@ Each page is converted into an image.
 
 ```
 PDF
-
 ↓
-
 pdf2pic
-
 ↓
-
 Images
 ```
 
@@ -1279,13 +1218,9 @@ Each generated image is processed using Tesseract.
 
 ```
 Image
-
 ↓
-
 Tesseract OCR
-
 ↓
-
 Extracted Text
 ```
 
@@ -1305,13 +1240,9 @@ The application also records how the text was obtained.
 
 ```
 extractionMethod
-
 ↓
-
 direct
-
 or
-
 ocr
 ```
 
@@ -1346,13 +1277,9 @@ Example:
 
 ```
 OCR Text
-
 ↓
-
 Classification Agent
-
 ↓
-
 {
     documentType,
     vendor
@@ -1396,44 +1323,29 @@ Once the document type is known, the extraction stage selects the correct extrac
 
 ```mermaid
 flowchart LR
-
 A[Document Type]
-
 A --> B[Extractor Registry]
-
 B --> C[Electricity Extractor]
-
 B -. Future .-> D[Diesel Extractor]
-
 B -. Future .-> E[Water Extractor]
-
 B -. Future .-> F[Coal Extractor]
-
 B -. Future .-> G[LPG Extractor]
-
 C --> H[Structured JSON]
-
 D --> H
-
 E --> H
-
 F --> H
-
 G --> H
 ```
+
 Instead of writing a long series of if-else statements, the project uses a registry pattern.
 
 Conceptually:
 
 ```
 Registry
-
 ↓
-
 electricity
-
 ↓
-
 ElectricityExtractor
 ```
 
@@ -1449,13 +1361,9 @@ Without a registry:
 
 ```
 if Electricity
-
 else if Diesel
-
 else if Water
-
 else if Coal
-
 ...
 ```
 
@@ -1465,13 +1373,9 @@ With a registry:
 
 ```
 Registry
-
 ↓
-
 documentType
-
 ↓
-
 matching extractor
 ```
 
@@ -1548,9 +1452,7 @@ Example:
 
 ```
 Missing Consumer Number
-
 ↓
-
 Validation Warning
 ```
 
@@ -1581,65 +1483,33 @@ Keeping a manual review stage ensures higher overall data quality.
 
 ```mermaid
 stateDiagram-v2
-
 [*] --> queued
-
 queued --> ocr_done
-
 ocr_done --> classified
-
 classified --> extracted
-
 extracted --> validated
-
-validated --> reviewed
-
-reviewed --> approved
-
 queued --> failed
-
 ocr_done --> failed
-
 classified --> failed
-
 extracted --> failed
-
 ocr_done --> ocr_insufficient
-
 classified --> unsupported_document_type
 ```
 
-
-Each processing stage updates the document status inside MongoDB.
+Each processing stage updates the document `status` field inside MongoDB.
 
 Typical progression:
 
 ```
 queued
-
 ↓
-
 ocr_done
-
 ↓
-
 classified
-
 ↓
-
 extracted
-
 ↓
-
 validated
-
-↓
-
-reviewed
-
-↓
-
-approved
 ```
 
 If processing fails, the status changes to:
@@ -1660,7 +1530,7 @@ If OCR succeeds but produces insufficient readable text:
 ocr_insufficient
 ```
 
-These explicit status values allow the frontend to display accurate progress throughout the pipeline.
+These explicit status values allow the frontend to display accurate progress throughout the pipeline. Note that `status` does not track review/approval — that's the separate `approvalStatus` field, described above.
 
 ---
 
@@ -1670,72 +1540,39 @@ The following sequence summarizes the complete lifecycle of a document.
 
 ```mermaid
 sequenceDiagram
-
 actor User
-
 participant React
-
 participant API
-
 participant Mongo
-
 participant Queue
-
 participant Worker
-
 participant Ollama
-
 User->>React: Upload Bill
-
 React->>API: POST /upload
-
 API->>Mongo: Save Metadata
-
 API->>Queue: Create Job
-
 API-->>React: billId
-
 loop Poll Status
-
 React->>API: GET /status
-
 API-->>React: Current Status
-
 end
-
 Queue->>Worker: Start Processing
-
 Worker->>Worker: Hybrid OCR
-
 Worker->>Ollama: Classify Document
-
 Ollama-->>Worker: Document Type
-
 Worker->>Ollama: Extract Fields
-
 Ollama-->>Worker: Structured JSON
-
 Worker->>Worker: Validation
-
-Worker->>Mongo: Update Bill
-
+Worker->>Mongo: Update Bill (status: validated)
 React->>API: GET Bill
-
 API-->>React: Extracted Data
-
 User->>React: Edit Fields
-
 React->>API: PATCH Bill
-
 User->>React: Approve
-
 React->>API: POST Approve
-
-API->>Mongo: Save Approval
-
+API->>Mongo: Save approvalStatus: approved
 API-->>React: Success
 ```
-
 
 The frontend continuously polls the status endpoint while the worker processes the document in the background. Once validation is complete, the user is automatically redirected to the review page where extracted information can be verified and approved.
 
@@ -1827,21 +1664,13 @@ For example:
 
 ```
 Route
-
 ↓
-
 Validate
-
 ↓
-
 Database
-
 ↓
-
 Queue
-
 ↓
-
 Response
 ```
 
@@ -1949,11 +1778,8 @@ Instead of:
 
 ```
 if electricity
-
 else if diesel
-
 else if water
-
 else if coal
 ```
 
@@ -2010,23 +1836,14 @@ Therefore:
 
 ```
 PDF
-
 ↓
-
 Try direct extraction
-
 ↓
-
 Enough text?
-
 ↓
-
 YES → Continue
-
 NO
-
 ↓
-
 OCR
 ```
 
@@ -2063,9 +1880,7 @@ Instead of maintaining several boolean fields such as:
 
 ```
 isOCRComplete
-
 isValidated
-
 isExtracted
 ```
 
@@ -2075,25 +1890,17 @@ Example:
 
 ```
 queued
-
 ↓
-
 ocr_done
-
 ↓
-
 classified
-
 ↓
-
 extracted
-
 ↓
-
 validated
 ```
 
-Using a single status prevents contradictory states and simplifies frontend rendering.
+Using a single status prevents contradictory states and simplifies frontend rendering. Approval is deliberately kept as a separate field (`approvalStatus`) rather than being folded into this same enum, since processing progress and human sign-off are two different concerns (see Approval Workflow above).
 
 ---
 
@@ -2335,6 +2142,20 @@ Users must perform a one-time `ollama pull llama3.2` after starting the containe
 
 This keeps the Docker image lightweight while avoiding repeated downloads.
 
+---
+
+## Pinned Ollama Version
+
+The Ollama image in `docker-compose.yml` is pinned to a specific version rather than `latest`.
+
+### Reason
+
+`latest` is not reproducible — it silently points at whatever the newest tag happens to be, which could differ between my machine and anyone else's without either of us knowing why.
+
+### Trade-off
+
+The pinned version needs to be manually verified and updated occasionally rather than automatically tracking newer Ollama releases.
+
 # Challenges Faced During Development
 
 Developing this project involved several technical and architectural challenges. Rather than focusing only on implementing features, significant effort was spent improving reliability, handling edge cases, and ensuring the application remained maintainable.
@@ -2407,6 +2228,18 @@ Different utility bills contain different information.
 Instead of creating numerous nullable database columns, extracted values are stored inside a flexible `extractedFields` object.
 
 This makes the schema adaptable without requiring database migrations whenever new document types are introduced.
+
+---
+
+## 6. Getting Redis and the Worker Talking to the Same Job
+
+Early on, it wasn't obvious that BullMQ needs the exact same Redis connection config on both the producer side (the API creating jobs) and the consumer side (the worker picking them up). Debugging "why isn't my worker seeing any jobs" usually came back to this — pulling the connection config into one shared `config/queue.js` file that both sides import fixed it and removed the risk of the two drifting apart.
+
+---
+
+## 7. Docker Networking
+
+Getting the containers to actually talk to each other took a bit of trial and error at first — using `localhost` inside a container refers to that container itself, not another one. Once I understood that every service should be reached by its Compose service name (`mongo`, `redis`, `ollama`, `backend`) instead of `localhost`, the rest of the Compose setup came together quickly.
 
 ---
 
@@ -2518,6 +2351,66 @@ instead of processing the request again.
 
 ---
 
+## Invalid MongoDB ObjectId Handling
+
+### Issue
+
+Passing a malformed ID (not just a nonexistent one, but a string that isn't even a valid ObjectId shape) to any `/bills/:id` route caused Mongoose to throw a `CastError`, which the generic error handler turned into a `500 Internal Server Error` — even though the actual problem was a bad request, not a server failure.
+
+### Fix
+
+Every route that accepts a bill ID now checks `mongoose.Types.ObjectId.isValid(id)` first and returns `400 Bad Request` if it isn't a valid shape, before the ID is ever used in a query.
+
+---
+
+## Duplicate BullMQ Jobs for the Same Bill
+
+### Issue
+
+BullMQ generates a random job ID by default, so there was no built-in link between a Bill document and its corresponding queue job.
+
+### Fix
+
+Jobs are now created with an explicit `jobId` equal to the Bill's own MongoDB `_id`. This makes debugging easier (a bill's ID and its job ID are always the same) and prevents duplicate jobs from being created for the same bill.
+
+---
+
+## Worker Could Start Before MongoDB Was Ready
+
+### Issue
+
+In an earlier version, the BullMQ `Worker` was created before the MongoDB connection had finished — meaning it was technically possible for a job to be picked up before the worker could actually query the database.
+
+### Fix
+
+The worker now calls `connectDB()` and waits for it to resolve before constructing the `Worker` instance at all, so it never starts pulling jobs until MongoDB is confirmed connected.
+
+---
+
+## OCR Only Processing the First Page on Certain Corrupted PDFs
+
+### Issue
+
+If direct text extraction threw an error before the page count could be determined, the OCR fallback originally assumed the document had only 1 page — meaning a genuinely multi-page (but slightly malformed) PDF would silently lose every page after the first.
+
+### Fix
+
+When the page count is unknown, the OCR fallback now converts pages incrementally (page 1, then 2, then 3, and so on) until conversion fails, instead of assuming there's only one page.
+
+---
+
+## Tesseract Re-initializing on Every Page
+
+### Issue
+
+The OCR fallback originally created a brand-new Tesseract worker for every single page of a multi-page PDF — and Tesseract's own startup cost is often slower than the actual OCR recognition step, making multi-page OCR unnecessarily slow.
+
+### Fix
+
+One Tesseract worker is now created per PDF and reused across all of its pages, only being shut down once the whole document is done.
+
+---
+
 ## API Validation Improvements
 
 Additional request validation was introduced to improve robustness.
@@ -2611,6 +2504,12 @@ The backend preserves unchanged values instead of replacing the complete extract
 
 ---
 
+## Multiple Files Uploaded at Once
+
+Uploading several files in one request creates one Bill document and one queue job per file, and each is processed independently — a failure on one file doesn't affect the others.
+
+---
+
 # Testing
 
 Testing was performed throughout development using both manual testing and incremental milestone verification.
@@ -2655,6 +2554,7 @@ BullMQ processing was tested to verify that:
 - workers processed queued jobs
 - processing statuses updated correctly
 - failures were recorded appropriately
+- the same bill never produced duplicate jobs
 
 ---
 
@@ -2679,7 +2579,7 @@ The user interface was tested for:
 - navigation between pages
 - editing extracted fields
 - approval workflow
-- search and filtering on the bills list
+- the bills list view
 
 ---
 
@@ -2708,6 +2608,18 @@ The architecture supports additional utility bill categories, but only Electrici
 
 ---
 
+## Validation Warnings Are Not Automatically Re-Checked After Edits
+
+The `PATCH /api/bills/:id` endpoint merges corrected fields into `extractedFields`, but it does not re-run the validation agent. This means if a user corrects a value that was the actual cause of a warning, that warning stays in `validationWarnings` until validation is explicitly re-triggered — it won't clear itself just because the underlying value was fixed. A more complete version would re-run validation after every save.
+
+---
+
+## AI Responses Can Be Non-Deterministic on Low-Quality Input
+
+During testing, the same badly-OCR'd (garbled) input text was occasionally classified differently across separate runs, and extracted vendor/consumer numbers could vary slightly run to run. This is because the model call isn't pinned to `temperature: 0`. On clean, good-quality OCR text this wasn't observed to be a problem — it only showed up when the underlying text itself was already degraded.
+
+---
+
 ## Local AI Performance Depends on Hardware
 
 Inference speed varies depending on the machine running Ollama.
@@ -2732,6 +2644,12 @@ Higher workloads would benefit from multiple worker processes.
 
 ---
 
+## Docker Compose `depends_on` Doesn't Guarantee Readiness
+
+`depends_on` only controls the order containers start in — it doesn't wait for MongoDB or Redis to actually finish initializing before the backend/worker try to connect. `restart: unless-stopped` helps here (Compose will automatically retry a container that exits), but it doesn't solve the underlying race condition directly. A complete fix would add connection-retry logic to `config/db.js`, or use Compose's healthcheck-based `depends_on` conditions.
+
+---
+
 ## Authentication Not Implemented
 
 Role-Based Access Control (RBAC) was intentionally left for future work.
@@ -2751,6 +2669,8 @@ Possible improvements include:
 - WebSocket-based live status updates instead of polling.
 - User authentication and Role-Based Access Control.
 - Confidence scores for extracted fields.
+- Automatic re-validation after a field correction is saved.
+- Pinning `temperature: 0` on the LLM calls to reduce run-to-run variance.
 - Automatic correction suggestions during review.
 - Exporting approved bills to CSV or Excel.
 - Dashboard analytics and reporting.
@@ -2790,4 +2710,3 @@ Although the current implementation focuses on Electricity Bills, the overall ar
 Throughout development, emphasis was placed not only on implementing functionality but also on writing maintainable code, handling failures gracefully, validating AI-generated outputs, and designing the system for future extensibility.
 
 The project successfully demonstrates asynchronous document processing, hybrid OCR, AI-assisted extraction, validation, and human-in-the-loop verification while following clean architectural principles. It also provided valuable experience in full-stack development, background job processing, AI integration, and practical software engineering practices.
-
