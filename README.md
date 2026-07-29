@@ -1,5 +1,37 @@
 # Zero Carbon One – AI-Powered Utility Bill Extraction Platform
 
+<p align="center">
+
+<img src="https://img.shields.io/badge/Node.js-22-green?logo=node.js">
+<img src="https://img.shields.io/badge/React-Vite-blue?logo=react">
+<img src="https://img.shields.io/badge/Express.js-Backend-black?logo=express">
+<img src="https://img.shields.io/badge/MongoDB-Database-green?logo=mongodb">
+<img src="https://img.shields.io/badge/BullMQ-Queue-red">
+<img src="https://img.shields.io/badge/Redis-Cache-red?logo=redis">
+<img src="https://img.shields.io/badge/Ollama-LLM-blue">
+<img src="https://img.shields.io/badge/Tesseract-OCR-orange">
+<img src="https://img.shields.io/badge/Docker-Compose-blue?logo=docker">
+
+</p>
+
+<p align="center">
+
+AI Powered • Hybrid OCR • BullMQ Queue • Human Review • Registry Pattern • React • Node.js • MongoDB
+
+</p>
+
+| Feature | Status |
+|---------|--------|
+| Electricity Bills | ✅ Implemented |
+| OCR | ✅ Hybrid |
+| Classification | ✅ AI |
+| Extraction | ✅ AI |
+| Validation | ✅ |
+| Human Review | ✅ |
+| Background Queue | ✅ |
+| Docker | ✅ |
+| Multiple Bill Types | 🚧 Future |
+
 # Table of Contents
 
 - [Project Overview](#project-overview)
@@ -9,7 +41,9 @@
 - [Technology Stack](#technology-stack)
 - [Why These Technologies Were Chosen](#why-these-technologies-were-chosen)
 - [High-Level Architecture](#high-level-architecture)
+- [Design Principles](#design-principles)
 - [Project Folder Structure](#project-folder-structure)
+- [UI Walkthrough](#ui-walkthrough)
 - [Setup Instructions](#setup-instructions)
   - [Prerequisites](#prerequisites)
   - [Docker Setup](#option-a--docker-setup-recommended)
@@ -23,16 +57,31 @@
 - [Processing Pipeline](#processing-pipeline)
 - [Complete Processing Flow](#complete-processing-flow)
 - [Engineering Decisions](#engineering-decisions)
+- [Security Considerations](#security-considerations)
 - [Trade-offs](#trade-offs)
 - [Challenges Faced During Development](#challenges-faced-during-development)
 - [Bugs Fixed During Development](#bugs-fixed-during-development)
 - [Edge Cases Handled](#edge-cases-handled)
 - [Testing](#testing)
+- [Performance Characteristics](#performance-characteristics)
 - [Known Limitations](#known-limitations)
 - [Future Improvements](#future-improvements)
 - [Lessons Learned](#lessons-learned)
 - [Conclusion](#conclusion)
-> Full Stack AI-powered document processing system for automatic utility bill extraction using React, Node.js, MongoDB, BullMQ, OCR, and locally hosted Large Language Models.
+- [License](#license)
+- [Acknowledgements](#acknowledgements)
+
+> Full Stack AI-powered document processing system for automatic utility bill extraction using Optical Character Recognition (OCR), Large Language Models (LLMs), and an asynchronous document processing pipeline.
+
+---
+
+<p align="center">
+<img src="./docs/gif_github.gif" width="900">
+</p>
+
+> **Demo Flow**
+>
+> Upload → Queue → OCR → Classification → Extraction → Validation → Review → Approval
 
 ---
 
@@ -58,6 +107,8 @@ Although the assignment mentions several different document categories (Electric
 
 The architecture prioritizes modularity, maintainability, and extensibility while following a layered backend design and asynchronous processing using BullMQ.
 
+<p align="right"><a href="#table-of-contents">⬆ Back to Top</a></p>
+
 ---
 
 # Assignment Objectives
@@ -76,6 +127,8 @@ The assignment required the development of a complete AI-powered utility bill pr
 - Running entirely through Docker
 
 This project implements these requirements for Electricity Bills while designing the remaining architecture to support future document types without requiring major architectural modifications.
+
+<p align="right"><a href="#table-of-contents">⬆ Back to Top</a></p>
 
 ---
 
@@ -96,6 +149,8 @@ The project fully implements the complete processing pipeline for **Electricity 
 - Queue-based background processing
 
 The remaining document types are intentionally left as future extensions. The backend architecture already supports adding them through the registry pattern without requiring changes to the overall pipeline.
+
+<p align="right"><a href="#table-of-contents">⬆ Back to Top</a></p>
 
 ---
 
@@ -242,6 +297,8 @@ Each uploaded document stores:
 
 The database therefore contains both intermediate pipeline information and the final approved result.
 
+<p align="right"><a href="#table-of-contents">⬆ Back to Top</a></p>
+
 ---
 
 # Technology Stack
@@ -258,6 +315,8 @@ The database therefore contains both intermediate pipeline information and the f
 | AI Model | Ollama (llama3.2) | Provides locally hosted LLM inference without relying on paid cloud APIs. |
 | File Upload | Multer | Secure multipart file upload handling with server-side validation. |
 | Containerization | Docker & Docker Compose | Simplifies deployment and satisfies assignment requirements. |
+
+<p align="right"><a href="#table-of-contents">⬆ Back to Top</a></p>
 
 ---
 
@@ -313,6 +372,8 @@ Docker ensures that every dependency required by the project can be started cons
 
 Instead of manually installing multiple services, Docker Compose launches the complete application stack using a single command.
 
+<p align="right"><a href="#table-of-contents">⬆ Back to Top</a></p>
+
 ---
 
 # High-Level Architecture
@@ -363,53 +424,189 @@ Mongo --> React
 
 The separation between the API and the worker ensures that expensive OCR and AI operations do not block incoming client requests. Each processing stage updates the database so that the frontend can continuously monitor document progress.
 
+<p align="right"><a href="#table-of-contents">⬆ Back to Top</a></p>
+
+---
+
+# Design Principles
+
+- Layered Architecture
+- Single Responsibility Principle
+- Registry Pattern
+- Human-in-the-loop AI
+- Asynchronous Processing
+- Separation of Concerns
+- Open-Closed Principle
+
+<p align="right"><a href="#table-of-contents">⬆ Back to Top</a></p>
+
 ---
 
 # Project Folder Structure
 
 ```
-backend/
-│
-├── agents/
-│   ├── classifier.js
-│   ├── documentAnalysisAgent.js
-│   ├── ocrAgent.js
-│   ├── extractors/
-│   └── validators/
-│
-├── config/
-│   ├── db.js
-│   └── queue.js
-│
-├── controllers/
-├── middlewares/
-├── models/
-├── routes/
-├── services/
-├── workers/
-├── uploads/
-│
-├── server.js
-├── package.json
-│
-frontend/
-│
-├── src/
-│   ├── api/
-│   ├── components/
-│   ├── pages/
-│   ├── App.jsx
-│   └── main.jsx
-│
-docker-compose.yml
-README.md
+📦 backend
+ ┣ 📂agents
+ ┃ ┣ 📜classifier.js
+ ┃ ┣ 📜documentAnalysisAgent.js
+ ┃ ┣ 📜ocrAgent.js
+ ┃ ┣ 📂extractors
+ ┃ ┗ 📂validators
+ ┣ 📂config
+ ┃ ┣ 📜db.js
+ ┃ ┗ 📜queue.js
+ ┣ 📂controllers
+ ┣ 📂middlewares
+ ┣ 📂models
+ ┣ 📂routes
+ ┣ 📂services
+ ┣ 📂workers
+ ┣ 📂uploads
+ ┣ 📜server.js
+ ┗ 📜package.json
+
+📦 frontend
+ ┣ 📂src
+ ┃ ┣ 📂api
+ ┃ ┣ 📂components
+ ┃ ┣ 📂pages
+ ┃ ┣ 📜App.jsx
+ ┃ ┗ 📜main.jsx
+
+📦 docker-compose.yml
+📦 README.md
 ```
 
 The backend follows a layered architecture by separating routing, controllers, business logic, AI agents, and worker processes. This improves maintainability and allows individual components to evolve independently.
 
+<p align="right"><a href="#table-of-contents">⬆ Back to Top</a></p>
+
+---
+
+# UI Walkthrough
+
+The application provides a simple workflow that guides the user from bill upload through AI extraction, validation, review, and approval.
+
+---
+
+# Live Processing Demo
+
+<p align="center">
+<img src="docs/demo.gif" width="900">
+</p>
+
+The following GIF demonstrates the complete lifecycle of a utility bill from upload through approval.
+
+---
+
+## 1. Upload Bill
+
+Users can upload one or multiple utility bills in supported formats.
+
+Supported formats:
+
+- PDF
+- PNG
+- JPG
+
+After selecting files, the upload request is sent to the backend where every bill is stored and queued for asynchronous processing.
+
+<p align="center">
+<img src="docs/screenshots/upload-page.png" width="900">
+</p>
+
+---
+
+## 2. Processing Pipeline
+
+Immediately after upload, the frontend redirects to a processing screen.
+
+The backend updates the bill status as every stage completes.
+
+Typical stages include:
+
+- Identifying document type
+- OCR extraction
+- AI field extraction
+- Validation
+- Ready for review
+
+| Document Classification | OCR Processing |
+|---|---|
+| ![](docs/screenshots/processing-identification.png) | ![](docs/screenshots/processing-ocr.png) |
+
+| AI Extraction & Validation |
+|---|
+| ![](docs/screenshots/processing-processing.png) |
+
+---
+
+## 3. Bills Dashboard
+
+Once processing finishes, every uploaded document appears in the dashboard.
+
+The dashboard supports:
+
+- Filename search
+- Document type filtering
+- Processing status filtering
+- Approval status filtering
+- Review/View action
+
+<p align="center">
+<img src="docs/screenshots/all-bills.png" width="900">
+</p>
+
+---
+
+## 4. Human Review Screen
+
+Before approval, extracted fields can be reviewed and corrected manually.
+
+This page also displays validation warnings generated by the AI pipeline.
+
+Example:
+
+- Duplicate bill detection
+- Missing mandatory fields
+- Incorrect formats
+
+<p align="center">
+<img src="docs/screenshots/review-page.png" width="900">
+</p>
+
+---
+
+## 5. Bill Approval
+
+Once the extracted information has been verified, the reviewer can approve the bill.
+
+Approved bills are marked as completed and become available for downstream workflows.
+
+<p align="center">
+<img src="docs/screenshots/approval-success.png" width="900">
+</p>
+
+### Quick Reference: All Screenshots
+
+| Upload | Processing |
+|---------|------------|
+| ![](docs/screenshots/upload-page.png) | ![](docs/screenshots/processing-identification.png) |
+
+| Bills | Review |
+|---------|--------|
+| ![](docs/screenshots/all-bills.png) | ![](docs/screenshots/review-page.png) |
+
+<p align="right"><a href="#table-of-contents">⬆ Back to Top</a></p>
+
+---
+
 # Setup Instructions
 
 The application can be executed either through Docker (recommended) or by running each service locally. Docker provides the easiest setup because it starts all required services with a single command.
+
+<details>
+<summary><b>Click to expand installation steps</b></summary>
 
 ---
 
@@ -687,9 +884,24 @@ The backend and worker are intentionally separate processes.
 
 The backend handles HTTP requests while the worker performs CPU-intensive OCR and AI operations.
 
+</details>
+
+<p align="right"><a href="#table-of-contents">⬆ Back to Top</a></p>
+
 ---
 
 # API Documentation
+
+## API Summary
+
+| Method | Endpoint | Description |
+|---------|----------|-------------|
+| POST | `/api/bills/upload` | Upload bills |
+| GET | `/api/bills` | List bills |
+| GET | `/api/bills/:id` | Bill details |
+| GET | `/api/bills/:id/status` | Processing status |
+| PATCH | `/api/bills/:id` | Update fields |
+| POST | `/api/bills/:id/approve` | Approve bill |
 
 The backend follows REST principles.
 
@@ -930,6 +1142,8 @@ Marks a reviewed bill as approved.
 
 Returning **409 Conflict** prevents accidental duplicate approvals caused by repeated button clicks or multiple requests.
 
+<p align="right"><a href="#table-of-contents">⬆ Back to Top</a></p>
+
 ---
 
 # Database Schema
@@ -981,6 +1195,8 @@ The schema is intentionally flexible because different utility bill categories c
 | createdAt | Date | Upload timestamp |
 | updatedAt | Date | Last modification timestamp |
 
+<p align="right"><a href="#table-of-contents">⬆ Back to Top</a></p>
+
 ---
 
 # Processing Status Values
@@ -995,6 +1211,8 @@ If OCR succeeds but produces insufficient readable text, `status` becomes `ocr_i
 
 The `status` enum also defines a `reviewed` value, reserved for a future state where a human has looked at a bill but not yet approved it — no code path currently sets this value automatically; right now, review and approval are represented entirely by the separate `approvalStatus` field described below.
 
+<p align="right"><a href="#table-of-contents">⬆ Back to Top</a></p>
+
 ---
 
 # Approval Workflow
@@ -1007,6 +1225,10 @@ Approval status is intentionally stored separately from processing status, in it
 Approving a bill only changes `approvalStatus` — it does not change `status`. This means a bill's `status` can remain at `validated` even after it has been approved; `approvalStatus` is the field that reflects the human decision, not `status`.
 
 This separation avoids mixing technical processing with business approval and makes future workflow extensions (for example, a genuine "reviewed but not yet approved" intermediate state) easier to add later without touching the pipeline's own status tracking.
+
+<p align="right"><a href="#table-of-contents">⬆ Back to Top</a></p>
+
+---
 
 # Processing Pipeline
 
@@ -1045,6 +1267,8 @@ This design improves scalability, simplifies debugging, and allows each processi
 Each stage performs only one responsibility before passing its output to the next stage.
 
 This separation follows the Single Responsibility Principle and makes the pipeline easier to maintain.
+
+<p align="right"><a href="#table-of-contents">⬆ Back to Top</a></p>
 
 ---
 
@@ -1444,6 +1668,29 @@ Deterministic validation produces consistent results and avoids unnecessary LLM 
 
 ---
 
+# Security Considerations
+
+Current security measures include:
+
+- File type validation
+- MIME type validation
+- Multer upload filtering
+- Request validation
+- Invalid ObjectId protection
+- Duplicate approval prevention
+
+Future improvements:
+
+- Authentication
+- Authorization
+- Rate limiting
+- File virus scanning
+- HTTPS
+
+<p align="right"><a href="#table-of-contents">⬆ Back to Top</a></p>
+
+---
+
 # Validation Warnings
 
 Instead of rejecting documents automatically, the validator creates warnings.
@@ -1590,6 +1837,10 @@ Several architectural decisions influenced the final pipeline.
 - **Human review** provides a final quality assurance step before approval.
 
 Overall, the pipeline balances automation, accuracy, maintainability, and extensibility while remaining suitable for future expansion.
+
+<p align="right"><a href="#table-of-contents">⬆ Back to Top</a></p>
+
+---
 
 # Engineering Decisions
 
@@ -2029,6 +2280,8 @@ If so, the API returns:
 
 instead of silently approving the document again.
 
+<p align="right"><a href="#table-of-contents">⬆ Back to Top</a></p>
+
 ---
 
 # Trade-offs
@@ -2156,6 +2409,10 @@ The Ollama image in `docker-compose.yml` is pinned to a specific version rather 
 
 The pinned version needs to be manually verified and updated occasionally rather than automatically tracking newer Ollama releases.
 
+<p align="right"><a href="#table-of-contents">⬆ Back to Top</a></p>
+
+---
+
 # Challenges Faced During Development
 
 Developing this project involved several technical and architectural challenges. Rather than focusing only on implementing features, significant effort was spent improving reliability, handling edge cases, and ensuring the application remained maintainable.
@@ -2240,6 +2497,8 @@ Early on, it wasn't obvious that BullMQ needs the exact same Redis connection co
 ## 7. Docker Networking
 
 Getting the containers to actually talk to each other took a bit of trial and error at first — using `localhost` inside a container refers to that container itself, not another one. Once I understood that every service should be reached by its Compose service name (`mongo`, `redis`, `ollama`, `backend`) instead of `localhost`, the rest of the Compose setup came together quickly.
+
+<p align="right"><a href="#table-of-contents">⬆ Back to Top</a></p>
 
 ---
 
@@ -2434,6 +2693,8 @@ Instead of terminating unexpectedly, failures are recorded and the corresponding
 
 This allows users to understand what happened without the entire worker process stopping.
 
+<p align="right"><a href="#table-of-contents">⬆ Back to Top</a></p>
+
 ---
 
 # Edge Cases Handled
@@ -2507,6 +2768,8 @@ The backend preserves unchanged values instead of replacing the complete extract
 ## Multiple Files Uploaded at Once
 
 Uploading several files in one request creates one Bill document and one queue job per file, and each is processed independently — a failure on one file doesn't affect the others.
+
+<p align="right"><a href="#table-of-contents">⬆ Back to Top</a></p>
 
 ---
 
@@ -2598,6 +2861,37 @@ The application was verified to fail gracefully without crashing.
 
 ---
 
+### Manual Validation
+
+The system was tested with:
+
+- Native digital PDF electricity bills
+- Mobile-captured JPEG images
+- Folded and slightly noisy bill images
+
+Results showed that OCR successfully extracted most text from both PDFs and images. Structured field extraction remained highly accurate for PDFs, while image quality directly affected extraction accuracy for some fields.
+
+<p align="right"><a href="#table-of-contents">⬆ Back to Top</a></p>
+
+---
+
+# Performance Characteristics
+
+| Operation | Behaviour |
+|-----------|-----------|
+| Upload | Immediate response |
+| OCR | Background |
+| AI Extraction | Background |
+| Validation | Background |
+| User Review | Manual |
+| Approval | Instant |
+
+The API remains responsive because CPU-intensive work executes inside BullMQ workers instead of the request thread.
+
+<p align="right"><a href="#table-of-contents">⬆ Back to Top</a></p>
+
+---
+
 # Known Limitations
 
 Although the application satisfies the assignment requirements for Electricity Bills, several limitations remain.
@@ -2658,9 +2952,48 @@ The schema already includes fields that simplify adding authentication later.
 
 ---
 
+### OCR Accuracy & Extraction Trade-offs
+
+The platform currently uses OCR followed by rule-based (regex) field extraction.
+
+This approach works well for clean PDFs and high-quality images but may produce incorrect values when:
+
+- Mobile photos are blurry, folded, tilted, or poorly lit.
+- Documents contain multiple languages (e.g., English + Kannada).
+- OCR misreads similar-looking characters (e.g., `BESCOM` → `WoW DES`, `1` ↔ `I`, `O` ↔ `0`).
+- Multiple nearby numeric values cause regex to match the wrong field.
+
+Example:
+- OCR correctly extracts most of the document text.
+- However, downstream extraction may incorrectly identify fields such as units consumed, maximum demand, or consumer number if similar values exist nearby.
+
+Possible future improvements include:
+- Image preprocessing (deskewing, denoising, contrast enhancement)
+- Provider-specific extraction templates
+- Confidence scoring for extracted fields
+- Validation against expected field formats
+- AI/LLM-assisted extraction for low-confidence documents
+
+<p align="right"><a href="#table-of-contents">⬆ Back to Top</a></p>
+
+---
+
 # Future Improvements
 
 The architecture was intentionally designed to support future enhancements with minimal structural changes.
+
+```mermaid
+flowchart LR
+
+Electricity --> Registry
+Diesel --> Registry
+Water --> Registry
+Coal --> Registry
+LPG --> Registry
+Gas --> Registry
+
+Registry --> Extraction
+```
 
 Possible improvements include:
 
@@ -2678,6 +3011,8 @@ Possible improvements include:
 - Health-check based Docker startup sequencing instead of simple dependency ordering.
 - Automatic retry strategies for transient AI failures.
 - Improved monitoring and centralized logging.
+
+<p align="right"><a href="#table-of-contents">⬆ Back to Top</a></p>
 
 ---
 
@@ -2697,6 +3032,8 @@ The most important lessons learned include:
 
 Overall, this project reinforced the importance of combining software engineering principles with AI techniques rather than relying solely on machine learning models.
 
+<p align="right"><a href="#table-of-contents">⬆ Back to Top</a></p>
+
 ---
 
 # Conclusion
@@ -2710,3 +3047,38 @@ Although the current implementation focuses on Electricity Bills, the overall ar
 Throughout development, emphasis was placed not only on implementing functionality but also on writing maintainable code, handling failures gracefully, validating AI-generated outputs, and designing the system for future extensibility.
 
 The project successfully demonstrates asynchronous document processing, hybrid OCR, AI-assisted extraction, validation, and human-in-the-loop verification while following clean architectural principles. It also provided valuable experience in full-stack development, background job processing, AI integration, and practical software engineering practices.
+
+<p align="right"><a href="#table-of-contents">⬆ Back to Top</a></p>
+
+---
+
+# License
+
+This project was developed as part of the Zero Carbon One Full Stack AI Assignment.
+
+It is intended for educational and evaluation purposes.
+
+---
+
+# Acknowledgements
+
+Built using:
+
+- React
+- Node.js
+- Express
+- MongoDB
+- BullMQ
+- Redis
+- Ollama
+- Tesseract OCR
+- pdf-parse
+- pdf2pic
+
+<p align="center">
+
+<img src="https://skillicons.dev/icons?i=react,nodejs,express,mongodb,redis,docker,vite,git" />
+
+</p>
+
+<p align="right"><a href="#table-of-contents">⬆ Back to Top</a></p>
